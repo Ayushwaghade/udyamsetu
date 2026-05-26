@@ -1,0 +1,112 @@
+# ==============================
+# Dependencies
+# ==============================
+node_modules/
+.pnp
+.pnp.js
+
+# ==============================
+# Environment Variables (SECRETS)
+# Never commit these — they contain DB credentials, API keys, etc.
+# ==============================
+.env
+.env.local
+.env.development
+.env.production
+.env.staging
+.env.test
+
+# ==============================
+# Build Outputs
+# ==============================
+dist/
+build/
+out/
+.output/
+
+# Vite build cache
+artifacts/udyamsetu/dist/
+artifacts/mockup-sandbox/dist/
+
+# tsc build info
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+lib/*/tsconfig.tsbuildinfo
+artifacts/*/tsconfig.tsbuildinfo
+
+# ==============================
+# Logs
+# ==============================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+logs/
+
+# ==============================
+# OS / Editor Junk
+# ==============================
+.DS_Store
+Thumbs.db
+Desktop.ini
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# VS Code workspace settings (optional — remove if you share settings)
+.vscode/
+# Uncomment to keep shared VS Code settings:
+# !.vscode/extensions.json
+# !.vscode/settings.json
+
+# JetBrains IDEs
+.idea/
+*.iml
+
+# ==============================
+# Temporary / Cache Files
+# ==============================
+.cache/
+.parcel-cache/
+.turbo/
+.eslintcache
+.stylelintcache
+*.swp
+*.swo
+*~
+
+# Vite & esbuild cache
+artifacts/udyamsetu/.vite/
+artifacts/api-server/.vite/
+
+# ==============================
+# Package Manager Artifacts
+# ==============================
+# Keep pnpm-lock.yaml (recommended for reproducible installs)
+# But ignore npm / yarn lockfiles if accidentally generated
+package-lock.json
+yarn.lock
+.yarn/
+
+# ==============================
+# Testing
+# ==============================
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+# ==============================
+# Misc Scratch / Temp Files
+# ==============================
+cart.json
+extract.js
+attached_assets/
+
+# ==============================
+# Generated / Codegen (DO commit these — they are source of truth)
+# lib/api-client-react/src/generated/
+# lib/api-zod/src/generated/
+# ==============================

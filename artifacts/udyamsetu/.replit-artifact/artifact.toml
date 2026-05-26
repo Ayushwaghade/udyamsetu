@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "UdyamSetu - Women Empowerment Marketplace"
+version = "1.0.0"
+id = "artifacts/udyamsetu"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21560
+
+[services.development]
+run = "pnpm --filter @workspace/udyamsetu run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/udyamsetu", "run", "build" ]
+publicDir = "artifacts/udyamsetu/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21560"
+BASE_PATH = "/"

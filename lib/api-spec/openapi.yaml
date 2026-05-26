@@ -1,0 +1,973 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: UdyamSetu - Women Empowerment Marketplace API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: products
+    description: Product operations
+  - name: categories
+    description: Category operations
+  - name: shg
+    description: Self Help Group operations
+  - name: users
+    description: User operations
+  - name: cart
+    description: Cart operations
+  - name: orders
+    description: Order operations
+  - name: summary
+    description: Dashboard/summary operations
+  - name: admin
+    description: Admin operations
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List products
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: shgId
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+        - in: query
+          name: offset
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /upload:
+    post:
+      operationId: uploadFile
+      tags: [upload]
+      summary: Upload a file (e.g. image)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/UploadFileBody"
+      responses:
+        "200":
+          description: Upload successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadFileResponse"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get product by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+
+  /products/featured:
+    get:
+      operationId: listFeaturedProducts
+      tags: [products]
+      summary: List featured/new products
+      responses:
+        "200":
+          description: Featured products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List product categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /shg:
+    get:
+      operationId: listShgGroups
+      tags: [shg]
+      summary: List SHG groups
+      responses:
+        "200":
+          description: List of SHG groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShgGroup"
+
+  /shg/{id}:
+    get:
+      operationId: getShgGroup
+      tags: [shg]
+      summary: Get SHG group by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: SHG group details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShgGroup"
+
+  /shg/orders:
+    get:
+      operationId: listShgOrders
+      tags: [shg, orders]
+      summary: List all orders assigned to the logged-in SHG member's group
+      responses:
+        "200":
+          description: List of SHG orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Not an SHG member
+
+  /shg/orders/{id}/status:
+    patch:
+      operationId: updateShgOrderStatus
+      tags: [shg, orders]
+      summary: Accept or reject an order (auto-generates OTP if accepted)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateShgOrderStatusInput"
+      responses:
+        "200":
+          description: Order status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+
+  /shg/orders/{id}/deliver:
+    post:
+      operationId: deliverShgOrder
+      tags: [shg, orders]
+      summary: Mark an order as delivered using OTP
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeliverShgOrderInput"
+      responses:
+        "200":
+          description: Order delivered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: Invalid OTP
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+
+  /shg/request:
+    post:
+      operationId: createShgRequest
+      tags: [shg]
+      summary: Submit an SHG registration request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShgRequestInput"
+      responses:
+        "201":
+          description: Request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShgRequest"
+
+  /admin/shg-requests:
+    get:
+      operationId: listShgRequests
+      tags: [admin]
+      summary: List pending SHG requests
+      responses:
+        "200":
+          description: Pending requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShgRequest"
+
+  /admin/shg-requests/{id}/approve:
+    post:
+      operationId: approveShgRequest
+      tags: [admin]
+      summary: Approve an SHG request
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved and created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShgGroup"
+
+  /admin/shg-requests/{id}/reject:
+    post:
+      operationId: rejectShgRequest
+      tags: [admin]
+      summary: Reject an SHG request
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShgRequest"
+
+  /admin/users:
+    get:
+      operationId: listUsers
+      tags: [admin]
+      summary: List all users
+      responses:
+        "200":
+          description: List of all users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /admin/users/{id}:
+    put:
+      operationId: updateUser
+      tags: [admin]
+      summary: Update a user's role and details
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdateInput"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [admin]
+      summary: Delete a user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User deleted
+
+  /admin/shg/{id}:
+    put:
+      operationId: updateShg
+      tags: [admin]
+      summary: Update an SHG group
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShgUpdateInput"
+      responses:
+        "200":
+          description: SHG updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShgGroup"
+    delete:
+      operationId: deleteShg
+      tags: [admin]
+      summary: Delete an SHG group
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: SHG deleted
+
+  /users/register:
+    post:
+      operationId: registerUser
+      tags: [users]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserRegistration"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "409":
+          description: Email or mobile already registered
+
+  /users/login:
+    post:
+      operationId: loginUser
+      tags: [users]
+      summary: Login a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /users/me:
+    get:
+      operationId: getCurrentUser
+      tags: [users]
+      summary: Get current logged-in user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+
+  /cart:
+    get:
+      operationId: getCart
+      tags: [cart]
+      summary: Get current user's cart
+      responses:
+        "200":
+          description: Cart items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CartItem"
+    post:
+      operationId: addToCart
+      tags: [cart]
+      summary: Add item to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItemInput"
+      responses:
+        "201":
+          description: Added to cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartItem"
+
+  /cart/{id}:
+    delete:
+      operationId: removeFromCart
+      tags: [cart]
+      summary: Remove item from cart
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List user's orders
+      responses:
+        "200":
+          description: Orders list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Place an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /summary:
+    get:
+      operationId: getMarketplaceSummary
+      tags: [summary]
+      summary: Get marketplace summary stats
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketplaceSummary"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Product:
+      type: object
+      required: [id, name, category, price, shgName, shgId, imageUrl, qrCodeUrl, productUrl, description, inStock]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        originalPrice:
+          type: ["number", "null"]
+        shgName:
+          type: string
+        shgId:
+          type: integer
+        imageUrl:
+          type: string
+        qrCodeUrl:
+          type: string
+        productUrl:
+          type: string
+        description:
+          type: string
+        inStock:
+          type: boolean
+        rating:
+          type: ["number", "null"]
+        reviewCount:
+          type: ["integer", "null"]
+        village:
+          type: string
+        district:
+          type: string
+
+    ProductInput:
+      type: object
+      required: [name, category, price, imageUrl, description]
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        originalPrice:
+          type: ["number", "null"]
+        shgId:
+          type: integer
+        imageUrl:
+          type: string
+        description:
+          type: string
+        village:
+          type: string
+        district:
+          type: string
+
+    Category:
+      type: object
+      required: [id, name, slug, productCount, iconName]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        productCount:
+          type: integer
+        iconName:
+          type: string
+        description:
+          type: string
+
+    ShgGroup:
+      type: object
+      required: [id, name, village, taluka, district, memberCount, productsCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        village:
+          type: string
+        taluka:
+          type: string
+        district:
+          type: string
+        state:
+          type: string
+        memberCount:
+          type: integer
+        productsCount:
+          type: integer
+        imageUrl:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+
+    User:
+      type: object
+      required: [id, fullName, email, mobile, village, district, role]
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        email:
+          type: string
+        mobile:
+          type: string
+        role:
+          type: string
+        shgId:
+          type: ["integer", "null"]
+        gender:
+          type: ["string", "null"]
+        village:
+          type: string
+        taluka:
+          type: string
+        district:
+          type: string
+        pincode:
+          type: string
+        address:
+          type: string
+
+    UserRegistration:
+      type: object
+      required: [fullName, email, mobile, password, village, district]
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+        mobile:
+          type: string
+        password:
+          type: string
+        village:
+          type: string
+        taluka:
+          type: string
+        district:
+          type: string
+        pincode:
+          type: string
+        address:
+          type: string
+
+    UserUpdateInput:
+      type: object
+      properties:
+        role:
+          type: string
+        fullName:
+          type: string
+        mobile:
+          type: string
+
+    ShgUpdateInput:
+      type: object
+      properties:
+        name:
+          type: string
+        village:
+          type: string
+        district:
+          type: string
+        pincode:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [identifier, password]
+      properties:
+        identifier:
+          type: string
+          description: Email or mobile number
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    CartItem:
+      type: object
+      required: [id, productId, quantity, product]
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        quantity:
+          type: integer
+        product:
+          $ref: "#/components/schemas/Product"
+
+    CartItemInput:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: integer
+        quantity:
+          type: integer
+
+    Order:
+      type: object
+      required: [id, status, total, createdAt, items, shgId, mobileNumber, address]
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+          enum: [pending, accepted, rejected, delivered]
+        total:
+          type: number
+        createdAt:
+          type: string
+        shgId:
+          type: integer
+        mobileNumber:
+          type: string
+        address:
+          type: string
+        notes:
+          type: string
+        otp:
+          type: string
+          nullable: true
+        items:
+          type: array
+          items:
+
+            $ref: "#/components/schemas/CartItem"
+
+    OrderInput:
+      type: object
+      required: [address, mobileNumber]
+      properties:
+        address:
+          type: string
+        mobileNumber:
+          type: string
+        notes:
+          type: string
+
+    UpdateShgOrderStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [accepted, rejected]
+
+    DeliverShgOrderInput:
+      type: object
+      required: [otp]
+      properties:
+        otp:
+          type: string
+
+    UploadFileBody:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+
+    UploadFileResponse:
+      type: object
+      properties:
+        url:
+          type: string
+
+    MarketplaceSummary:
+      type: object
+      required: [totalProducts, totalShgGroups, totalWomenEmpowered, totalStates, totalOrders]
+      properties:
+        totalProducts:
+          type: integer
+        totalShgGroups:
+          type: integer
+        totalWomenEmpowered:
+          type: integer
+        totalStates:
+          type: integer
+        totalOrders:
+          type: integer
+        featuredCategories:
+          type: array
+          items:
+            type: string
+
+    ShgMemberInput:
+      type: object
+      required: [fullName, email, gender]
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+        gender:
+          type: string
+        mobile:
+          type: string
+
+    ShgRequestInput:
+      type: object
+      required: [name, village, district, contactEmail, contactMobile, members]
+      properties:
+        name:
+          type: string
+        village:
+          type: string
+        taluka:
+          type: string
+        district:
+          type: string
+        state:
+          type: string
+        description:
+          type: string
+        contactEmail:
+          type: string
+        contactMobile:
+          type: string
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShgMemberInput"
+
+    ShgRequest:
+      type: object
+      required: [id, name, village, district, contactEmail, contactMobile, status, members, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        village:
+          type: string
+        taluka:
+          type: string
+        district:
+          type: string
+        state:
+          type: string
+        description:
+          type: string
+        contactEmail:
+          type: string
+        contactMobile:
+          type: string
+        status:
+          type: string
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShgMemberInput"
+        createdAt:
+          type: string
