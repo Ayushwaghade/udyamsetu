@@ -73,11 +73,13 @@ router.get("/orders", async (req, res): Promise<void> => {
 
       return {
         id: order.id,
-        status: order.status,
+        status: order.status as "pending" | "accepted" | "rejected" | "delivered",
         total: Number(order.total),
         createdAt: order.createdAt.toISOString(),
         shgId: order.shgId,
         mobileNumber: order.mobileNumber,
+        address: order.address,
+        notes: order.notes || undefined,
         otp: order.otp,
         items: items.filter((i) => i.product !== null),
       };
@@ -196,6 +198,8 @@ router.post("/orders", async (req, res): Promise<void> => {
     createdAt: order.createdAt.toISOString(),
     shgId: order.shgId,
     mobileNumber: order.mobileNumber,
+    address: order.address,
+    notes: order.notes,
     otp: order.otp,
     items: items.filter((i) => i.product !== null),
   });

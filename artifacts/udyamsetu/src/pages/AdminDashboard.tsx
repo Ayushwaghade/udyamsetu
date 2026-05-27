@@ -134,7 +134,7 @@ export default function AdminDashboard() {
       console.warn("EmailJS not fully configured, skipping email notification.");
       return;
     }
-    const toEmail = req.members?.[0]?.email;
+    const toEmail = req.contactEmail || req.members?.[0]?.email;
     if (!toEmail) return;
 
     try {

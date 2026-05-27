@@ -140,6 +140,8 @@ router.patch("/shg/orders/:id/status", async (req, res): Promise<void> => {
     createdAt: updatedOrder.createdAt.toISOString(),
     shgId: updatedOrder.shgId,
     mobileNumber: updatedOrder.mobileNumber,
+    address: updatedOrder.address,
+    notes: updatedOrder.notes,
     otp: updatedOrder.otp,
     items: [],
   });
@@ -184,6 +186,8 @@ router.post("/shg/orders/:id/deliver", async (req, res): Promise<void> => {
     createdAt: updatedOrder.createdAt.toISOString(),
     shgId: updatedOrder.shgId,
     mobileNumber: updatedOrder.mobileNumber,
+    address: updatedOrder.address,
+    notes: updatedOrder.notes,
     otp: updatedOrder.otp,
     items: [],
   });
