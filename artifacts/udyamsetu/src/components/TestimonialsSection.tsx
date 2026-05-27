@@ -6,7 +6,7 @@ const testimonials = [
   {
     id: 1,
     name: "Saraswati Devi",
-    village: "Madhubani, Bihar",
+    village: "Kolhapur, Maharashtra",
     quote: "UdyamSetu changed my life. Before, I had to travel 50km to sell my Madhubani paintings. Now, I receive orders from all over India directly on my phone. My monthly income has tripled.",
     image: "https://picsum.photos/seed/artisan1/150/150",
     role: "Master Artisan"
@@ -14,7 +14,7 @@ const testimonials = [
   {
     id: 2,
     name: "Laxmi Women's Group",
-    village: "Kutch, Bihar",
+    village: "Kolhapur, Maharashtra",
     quote: "As a group of 15 women making organic spices, we struggled with middlemen taking most of our profits. This platform gave us our identity back. We now set our own prices and sell directly.",
     image: "https://picsum.photos/seed/artisan2/150/150",
     role: "SHG Leader"
@@ -22,7 +22,7 @@ const testimonials = [
   {
     id: 3,
     name: "Meena Patel",
-    village: "Bhuj, Gujarat",
+    village: "Kolhapur, Maharashtra",
     quote: "The QR code feature is magic! Tourists visiting our village scan the code and buy our Kutch embroidery. They even reorder online when they go back to their cities. I can now send my daughter to college.",
     image: "https://picsum.photos/seed/artisan3/150/150",
     role: "Textile Weaver"

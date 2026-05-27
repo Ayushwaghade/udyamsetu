@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
-import { db, shgRequestsTable, shgGroupsTable, usersTable, productsTable } from "@workspace/db";
+import { db, shgRequestsTable, shgGroupsTable, usersTable, productsTable, ordersTable, orderItemsTable } from "@workspace/db";
 import {
   ListShgRequestsResponse,
   GetShgGroupResponse,
@@ -242,6 +242,105 @@ router.delete("/admin/shg/:id", async (req, res): Promise<void> => {
   // Delete the SHG
   await db.delete(shgGroupsTable).where(eq(shgGroupsTable.id, id));
   
+  res.json({ success: true });
+});
+
+router.get("/admin/orders", async (req, res): Promise<void> => {
+  if (!(await isAdmin(req))) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+
+  const orders = await db
+    .select()
+    .from(ordersTable);
+
+  const result = await Promise.all(
+    orders
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .map(async (order) => {
+        const orderItems = await db
+          .select()
+          .from(orderItemsTable)
+          .where(eq(orderItemsTable.orderId, order.id));
+
+        const items = await Promise.all(
+          orderItems.map(async (item) => {
+            const [product] = await db
+              .select()
+              .from(productsTable)
+              .where(eq(productsTable.id, item.productId));
+            return {
+              id: item.id,
+              productId: item.productId,
+              quantity: item.quantity,
+              product: product ? {
+                id: product.id,
+                name: product.name,
+                category: product.category,
+                price: Number(product.price),
+                imageUrl: product.imageUrl ?? "",
+                shgId: product.shgId,
+                shgName: product.shgName,
+              } : null,
+            };
+          })
+        );
+
+        const [shg] = await db
+          .select({ name: shgGroupsTable.name })
+          .from(shgGroupsTable)
+          .where(eq(shgGroupsTable.id, order.shgId));
+
+        const [customer] = await db
+          .select({ fullName: usersTable.fullName, email: usersTable.email })
+          .from(usersTable)
+          .where(eq(usersTable.id, order.userId));
+
+        return {
+          id: order.id,
+          status: order.status,
+          total: Number(order.total),
+          createdAt: order.createdAt.toISOString(),
+          shgId: order.shgId,
+          shgName: shg?.name ?? "Unknown SHG",
+          customerName: customer?.fullName ?? "Unknown Customer",
+          customerEmail: customer?.email ?? "",
+          mobileNumber: order.mobileNumber,
+          address: order.address,
+          notes: order.notes,
+          otp: order.otp,
+          items: items.filter((i) => i.product !== null),
+        };
+      })
+  );
+
+  res.json(result);
+});
+
+router.delete("/admin/products/:id", async (req, res): Promise<void> => {
+  if (!(await isAdmin(req))) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+
+  const id = parseInt(req.params.id as string, 10);
+  if (isNaN(id)) {
+    res.status(400).json({ error: "Invalid ID" });
+    return;
+  }
+
+  const [product] = await db.select().from(productsTable).where(eq(productsTable.id, id));
+  if (product) {
+    const [shg] = await db.select().from(shgGroupsTable).where(eq(shgGroupsTable.id, product.shgId));
+    if (shg) {
+      await db.update(shgGroupsTable)
+        .set({ productsCount: Math.max(0, (shg.productsCount || 0) - 1) })
+        .where(eq(shgGroupsTable.id, shg.id));
+    }
+  }
+
+  await db.delete(productsTable).where(eq(productsTable.id, id));
   res.json({ success: true });
 });
 

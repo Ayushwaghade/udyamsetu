@@ -51,7 +51,7 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-gray-400">
               <li className="flex items-start gap-3">
                 <span className="text-primary mt-0.5">📍</span>
-                <span>Ministry of Rural Development<br />Krishi Bhawan, New Delhi<br />110001, India</span>
+                <span>UdyamSetu Regional Office<br />Tarabai Park, Kolhapur<br />Maharashtra 416003, India</span>
               </li>
               <li className="flex items-center gap-3">
                 <span className="text-primary">✉️</span>
